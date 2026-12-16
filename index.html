@@ -745,9 +745,7 @@
         // تهيئة Firebase أو الوضع التجريبي المحلي
         function initDatabase() {
             const cleanUrl = (window.FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
-            const looksValid = cleanUrl && !cleanUrl.includes('https://saud-lwague-default-rtdb.firebaseio.com') &&
-                (cleanUrl.includes('firebaseio.com') || cleanUrl.includes('firebasedatabase.app'));
-
+            const looksValid = cleanUrl && (cleanUrl.includes('firebaseio.com') || cleanUrl.includes('firebasedatabase.app'));
             if (looksValid && typeof firebase !== 'undefined') {
                 try {
                     const finalUrl = cleanUrl.startsWith('http') ? cleanUrl : 'https://' + cleanUrl;
