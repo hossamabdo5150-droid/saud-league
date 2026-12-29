@@ -667,12 +667,43 @@
                     <div class="glass-card rounded-3xl p-5 sm:p-6">
                         <h3 class="text-base sm:text-lg font-black text-white mb-4">➕ نشر مباراة جديدة للتوقعات</h3>
                         <form id="addMatchForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input type="text" id="teamAInput" required placeholder="الفريق الأول (مثال: شباب سعود أ)"
+                            <input type="text" id="teamAInput" required placeholder="الفريق الأول (مثال: شباب سعود)"
                                 class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-amber-400">
-                            <input type="text" id="teamBInput" required placeholder="الفريق الثاني (مثال: النجوم)"
+                            <input type="text" id="teamBInput" required placeholder="الفريق الثاني (مثال: الحسنية)"
                                 class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-amber-400">
-                            <input type="text" id="matchRoundInput" required placeholder="الدور والموعد (مثال: ماتش السوبر - الجمعة 3م)"
+                            <input type="text" id="matchRoundInput" required placeholder="الجولة / الدور (مثال: الجولة الأولى)"
                                 class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-amber-400">
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-300 mb-1">📅 موعد المباراة (تاريخ وساعة البداية)</label>
+                                <input type="datetime-local" id="matchKickoffInput" required
+                                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-400">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-amber-300 mb-1">🔒 موعد قفل التوقعات تلقائياً <span class="text-emerald-400">(تلقائي قبل الماتش بساعة)</span></label>
+                                <input type="datetime-local" id="predCloseInput" required
+                                    class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-400">
+                                <div id="autoClosePreview" class="hidden mt-1.5 text-[11px] font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 rounded-lg px-2.5 py-1.5"></div>
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    <button type="button" onclick="setPredOffset('close', -1)" class="text-[10px] font-black bg-amber-500 text-slate-950 px-2 py-1 rounded-lg transition">قبلها بساعة (افتراضي)</button>
+                                    <button type="button" onclick="setPredOffset('close', -2)" class="text-[10px] font-bold bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 px-2 py-1 rounded-lg transition">قبلها بساعتين</button>
+                                    <button type="button" onclick="setPredOffset('close', -4)" class="text-[10px] font-bold bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 px-2 py-1 rounded-lg transition">قبلها بـ 4 ساعات</button>
+                                    <button type="button" onclick="setPredOffset('close', -0.5)" class="text-[10px] font-bold bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 px-2 py-1 rounded-lg transition">قبلها بنصف ساعة</button>
+                                    <button type="button" onclick="setPredOffset('close', 0)" class="text-[10px] font-bold bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 px-2 py-1 rounded-lg transition">وقت الماتش</button>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-emerald-300 mb-1">🟢 وقت فتح التوقعات (اختياري — سيبه فاضي لو عايزه يفتح فوراً)</label>
+                                <input type="datetime-local" id="predOpenInput"
+                                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400">
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    <button type="button" onclick="document.getElementById('predOpenInput').value=''" class="text-[10px] font-bold bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 px-2 py-1 rounded-lg transition">افتح فوراً الآن</button>
+                                    <button type="button" onclick="setPredOffset('open', -24)" class="text-[10px] font-bold bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 px-2 py-1 rounded-lg transition">قبل الماتش بـ 24 ساعة</button>
+                                </div>
+                            </div>
+
                             <button type="submit" class="sm:col-span-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-sm transition">
                                 نشر المباراة للجميع الآن ⚽
                             </button>
@@ -752,6 +783,47 @@
                 <button type="button" onclick="closeLegacyModal()" class="px-4 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">إلغاء</button>
             </div>
         </div>
+    </div>
+
+    <!-- نافذة تعديل موعد المباراة ووقت فتح وقفل التوقعات -->
+    <div id="editMatchModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <form id="editMatchForm" onsubmit="saveEditedMatchTimes(event)" class="glass-card-gold rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-3.5 text-right">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-amber-400">🕒 تعديل موعد المباراة والتوقع</h3>
+                <button type="button" onclick="closeEditMatchModal()" class="text-slate-400 hover:text-white font-black px-2">✕</button>
+            </div>
+            <p id="editMatchTitle" class="text-sm font-extrabold text-white"></p>
+            <input type="hidden" id="editMatchId">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">الجولة / الدور</label>
+                <input type="text" id="editMatchRound" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-amber-400">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">📅 موعد المباراة</label>
+                <input type="datetime-local" id="editMatchKickoff" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-amber-400">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-amber-300 mb-1">🔒 موعد قفل التوقعات تلقائياً</label>
+                <input type="datetime-local" id="editMatchClose" required class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-amber-400">
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                    <button type="button" onclick="setPredOffset('close', -4, 'editMatchKickoff', 'editMatchOpen', 'editMatchClose')" class="text-[10px] font-bold bg-slate-800 text-amber-300 px-2 py-1 rounded-lg">قبلها بـ 4 ساعات</button>
+                    <button type="button" onclick="setPredOffset('close', -1, 'editMatchKickoff', 'editMatchOpen', 'editMatchClose')" class="text-[10px] font-bold bg-slate-800 text-amber-300 px-2 py-1 rounded-lg">قبلها بساعة</button>
+                    <button type="button" onclick="setPredOffset('close', 0, 'editMatchKickoff', 'editMatchOpen', 'editMatchClose')" class="text-[10px] font-bold bg-slate-800 text-amber-300 px-2 py-1 rounded-lg">وقت الماتش</button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-emerald-300 mb-1">🟢 وقت فتح التوقعات (اختياري)</label>
+                <input type="datetime-local" id="editMatchOpen" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-emerald-400">
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                    <button type="button" onclick="document.getElementById('editMatchOpen').value=''" class="text-[10px] font-bold bg-slate-800 text-emerald-300 px-2 py-1 rounded-lg">افتح فوراً</button>
+                    <button type="button" onclick="setPredOffset('open', -24, 'editMatchKickoff', 'editMatchOpen', 'editMatchClose')" class="text-[10px] font-bold bg-slate-800 text-emerald-300 px-2 py-1 rounded-lg">قبلها بـ 24 ساعة</button>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs">حفظ التعديلات ✅</button>
+                <button type="button" onclick="closeEditMatchModal()" class="px-4 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">إلغاء</button>
+            </div>
+        </form>
     </div>
 
     <script>
@@ -922,6 +994,11 @@
         let db = null;
         let isCloudMode = false;
         let isInitialDataLoaded = false;
+        let serverTimeOffset = 0;
+
+        function getServerNow() {
+            return Date.now() + serverTimeOffset;
+        }
         let currentMatchFilter = 'all';
         let isAdminUnlocked = false;
         let isAdminDirectMode = false;
@@ -968,12 +1045,115 @@
             })).filter(f => f && f.name);
         }
 
+        function parseDateTimeLocal(str) {
+            if (!str) return null;
+            const parts = String(str).split('T');
+            if (parts.length !== 2) return null;
+            const d = parts[0].split('-').map(Number);
+            const t = parts[1].split(':').map(Number);
+            if (d.length !== 3 || t.length < 2 || d.some(Number.isNaN) || t.some(Number.isNaN)) return null;
+            return new Date(d[0], d[1] - 1, d[2], t[0], t[1], 0, 0).getTime();
+        }
+
+        function toDateTimeLocalStr(ts) {
+            if (!ts) return '';
+            const d = new Date(Number(ts));
+            if (Number.isNaN(d.getTime())) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function formatArabicDateTime(ts) {
+            if (!ts) return '';
+            const d = new Date(Number(ts));
+            if (Number.isNaN(d.getTime())) return '';
+            const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const dayName = days[d.getDay()];
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            let h = d.getHours();
+            const min = String(d.getMinutes()).padStart(2, '0');
+            const period = h >= 12 ? 'م' : 'ص';
+            h = h % 12 || 12;
+            return `${dayName} ${day}/${month} • ${h}:${min} ${period}`;
+        }
+
+        function formatRemainingTime(ms) {
+            const totalSecs = Math.floor(Math.max(0, ms) / 1000);
+            const d = Math.floor(totalSecs / 86400);
+            const h = Math.floor((totalSecs % 86400) / 3600);
+            const m = Math.floor((totalSecs % 3600) / 60);
+            const s = totalSecs % 60;
+            const pad = n => String(n).padStart(2, '0');
+            if (d > 0) return `${d} ي ${pad(h)}:${pad(m)}:${pad(s)}`;
+            return `${pad(h)}:${pad(m)}:${pad(s)}`;
+        }
+
+        function updateAutoClosePreview() {
+            const preview = document.getElementById('autoClosePreview');
+            if (!preview) return;
+            const koTs = parseDateTimeLocal(document.getElementById('matchKickoffInput').value);
+            const closeTs = parseDateTimeLocal(document.getElementById('predCloseInput').value);
+            if (koTs && closeTs) {
+                preview.textContent = `⏰ الماتش: ${formatArabicDateTime(koTs)} ← القفل التلقائي: ${formatArabicDateTime(closeTs)}`;
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+            }
+        }
+
+        function setPredOffset(target, hoursOffset, kickoffId = 'matchKickoffInput', openId = 'predOpenInput', closeId = 'predCloseInput') {
+            const koTs = parseDateTimeLocal(document.getElementById(kickoffId).value);
+            if (!koTs) { showToast('اختر موعد المباراة أولاً! 🕒'); return; }
+            const targetInput = document.getElementById(target === 'open' ? openId : closeId);
+            targetInput.value = toDateTimeLocalStr(koTs + hoursOffset * 3600000);
+            if (kickoffId === 'matchKickoffInput') updateAutoClosePreview();
+        }
+
+        function getEffectiveCloseAt(match) {
+            if (!match) return null;
+            if (match.predCloseAt) return Number(match.predCloseAt);
+            if (match.kickoffAt) return Number(match.kickoffAt) - 3600000;
+            return null;
+        }
+
+        function getMatchTimingState(match, now = getServerNow()) {
+            if (!match) return { phase: 'closed_time', canPredict: false, targetTs: null };
+            if (match.status === 'finished') return { phase: 'finished', canPredict: false, targetTs: null };
+            if (match.status === 'locked') return { phase: 'locked_manual', canPredict: false, targetTs: null };
+            if (match.predOpenAt && now < Number(match.predOpenAt)) {
+                return { phase: 'not_open_yet', canPredict: false, targetTs: Number(match.predOpenAt) };
+            }
+            const closeAt = getEffectiveCloseAt(match);
+            if (closeAt && now >= closeAt) {
+                return { phase: 'closed_time', canPredict: false, targetTs: null };
+            }
+            return {
+                phase: 'open',
+                canPredict: true,
+                targetTs: closeAt
+            };
+        }
+
         function getMatchesArray() {
             return Object.entries(state.matches || {}).map(([key, val]) => ({
                 ...val,
                 id: (val && val.id) ? val.id : key
             })).filter(m => m && m.teamA && m.teamB)
-              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              .sort((a, b) => {
+                  const aFin = a.status === 'finished' ? 1 : 0;
+                  const bFin = b.status === 'finished' ? 1 : 0;
+                  if (aFin !== bFin) return aFin - bFin;
+                  if (!aFin) {
+                      const ka = Number(a.kickoffAt) || Infinity;
+                      const kb = Number(b.kickoffAt) || Infinity;
+                      if (ka !== kb) return ka - kb;
+                      return (b.createdAt || 0) - (a.createdAt || 0);
+                  }
+                  const ka = Number(a.kickoffAt) || Number(a.createdAt) || 0;
+                  const kb = Number(b.kickoffAt) || Number(b.createdAt) || 0;
+                  return kb - ka;
+              });
         }
 
         function getPredictionsArray() {
@@ -1024,6 +1204,10 @@
                     db.ref('.info/connected').on('value', snap => {
                         if (snap.val() === true) setSyncBadge('live', 'مباشر • تحديث فوري للجميع');
                         else setSyncBadge('demo', 'جاري إعادة الاتصال...');
+                    });
+
+                    db.ref('.info/serverTimeOffset').on('value', snap => {
+                        serverTimeOffset = Number(snap.val()) || 0;
                     });
 
                     const onPermError = err => {
@@ -1426,6 +1610,8 @@
 
         function getPredictionEarnedPoints(match, pred) {
             if (!match || match.status !== 'finished' || !pred) return 0;
+            if (match.scoreA === null || match.scoreA === undefined || match.scoreB === null || match.scoreB === undefined) return 0;
+            if (pred.scoreA === null || pred.scoreA === undefined || pred.scoreB === null || pred.scoreB === undefined) return 0;
             const actualA = Number(match.scoreA);
             const actualB = Number(match.scoreB);
             const predA = Number(pred.scoreA);
@@ -1527,6 +1713,36 @@
         }
         setInterval(updateCountdown, 1000);
 
+        window._matchPhaseCache = {};
+        window._predDrafts = {};
+
+        function savePredDraft(matchId, side, val) {
+            if (!window._predDrafts[matchId]) window._predDrafts[matchId] = {};
+            window._predDrafts[matchId][side] = val;
+        }
+
+        function updateMatchTimers() {
+            const now = getServerNow();
+            const matches = getMatchesArray();
+            let needsRerender = false;
+            matches.forEach(m => {
+                const t = getMatchTimingState(m, now);
+                if (window._matchPhaseCache[m.id] && window._matchPhaseCache[m.id] !== t.phase) {
+                    needsRerender = true;
+                }
+                window._matchPhaseCache[m.id] = t.phase;
+                const el = document.querySelector(`[data-match-timer="${m.id}"]`);
+                if (el && t.targetTs) {
+                    el.textContent = formatRemainingTime(t.targetTs - now);
+                }
+            });
+            if (needsRerender) {
+                renderMatchesUI();
+                renderAdminMatches();
+            }
+        }
+        setInterval(updateMatchTimers, 1000);
+
         function renderTicketAndFansUI() {
             const ranked = calculateAllFansRanked();
             const fansData = getFansArray();
@@ -1613,11 +1829,28 @@
             const focusedVal = document.activeElement ? document.activeElement.value : null;
             const fan = getCurrentFan();
             const allPreds = getPredictionsArray();
+            const now = getServerNow();
+
+            const scorePairHtml = (teamA, scoreA, scoreB, teamB, numClass) =>
+                `<span class="inline-flex flex-wrap items-center gap-1.5" dir="rtl">
+                    <span class="inline-flex items-center gap-1 bg-slate-950/90 border border-slate-700/80 px-2 py-0.5 rounded-lg">
+                        <span>${escapeHTML(teamA)}</span>
+                        <strong class="${numClass}">${scoreA}</strong>
+                    </span>
+                    <span class="text-slate-500 font-black">×</span>
+                    <span class="inline-flex items-center gap-1 bg-slate-950/90 border border-slate-700/80 px-2 py-0.5 rounded-lg">
+                        <span>${escapeHTML(teamB)}</span>
+                        <strong class="${numClass}">${scoreB}</strong>
+                    </span>
+                </span>`;
 
             container.innerHTML = matchesData.map(match => {
+                const timing = getMatchTimingState(match, now);
+                window._matchPhaseCache[match.id] = timing.phase;
+
                 const myPred = fan ? (state.predictions[`${match.id}_${fan.uid}`] || state.predictions[`${match.id}_${fan._key}`] || null) : null;
                 const isFinished = match.status === 'finished';
-                const isLocked = match.status === 'locked' || isFinished;
+                const isLocked = !timing.canPredict;
                 const matchPreds = allPreds.filter(p => p.matchId === match.id);
 
                 let votesA = 0, votesD = 0, votesB = 0;
@@ -1630,12 +1863,33 @@
                 const pctD = Math.round((votesD / totalV) * 100);
                 const pctB = Math.max(0, 100 - pctA - pctD);
 
-                const savedA = myPred && myPred.scoreA !== undefined ? myPred.scoreA : '';
-                const savedB = myPred && myPred.scoreB !== undefined ? myPred.scoreB : '';
+                const draft = window._predDrafts[match.id] || {};
+                const savedA = draft.a !== undefined ? draft.a : (myPred && myPred.scoreA !== undefined ? myPred.scoreA : '');
+                const savedB = draft.b !== undefined ? draft.b : (myPred && myPred.scoreB !== undefined ? myPred.scoreB : '');
 
                 let statusBadge = '<span class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black">🟢 مفتوحة للتوقع</span>';
-                if (match.status === 'locked') statusBadge = '<span class="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black">🔒 مغلقة (جارية)</span>';
+                if (timing.phase === 'not_open_yet') statusBadge = '<span class="bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black">⏳ تفتح قريباً</span>';
+                else if (timing.phase === 'closed_time') statusBadge = '<span class="bg-red-500/15 text-red-300 border border-red-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black">⏰ أُغلقت (انتهى الوقت)</span>';
+                else if (timing.phase === 'locked_manual') statusBadge = '<span class="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black">🔒 مغلقة (جارية)</span>';
                 else if (isFinished) statusBadge = '<span class="bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-0.5 rounded-full text-[10px] font-black">🏁 انتهت</span>';
+
+                const effectiveCloseAt = getEffectiveCloseAt(match);
+                let scheduleStrip = '';
+                if (match.kickoffAt || effectiveCloseAt || match.predOpenAt) {
+                    const timerHtml = (timing.targetTs && timing.phase === 'open')
+                        ? `<span class="text-amber-300 font-bold">⏳ يغلق التوقع بعد: <span data-match-timer="${match.id}" dir="ltr" class="font-mono font-black">${formatRemainingTime(timing.targetTs - now)}</span></span>`
+                        : (timing.targetTs && timing.phase === 'not_open_yet')
+                        ? `<span class="text-sky-300 font-bold">⏳ يفتح التوقع بعد: <span data-match-timer="${match.id}" dir="ltr" class="font-mono font-black">${formatRemainingTime(timing.targetTs - now)}</span></span>`
+                        : '';
+                    scheduleStrip = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/75 border border-slate-800/80 rounded-xl px-3 py-2 mb-3 text-[11px]">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300 font-semibold">
+                                ${match.kickoffAt ? `<span>📅 الماتش: <strong class="text-white">${formatArabicDateTime(match.kickoffAt)}</strong></span>` : ''}
+                                ${effectiveCloseAt && !isFinished ? `<span>🔒 القفل التلقائي: <strong class="text-amber-300">${formatArabicDateTime(effectiveCloseAt)}</strong></span>` : ''}
+                            </div>
+                            ${timerHtml}
+                        </div>`;
+                }
 
                 let resultSection = '';
                 if (isFinished) {
@@ -1648,8 +1902,9 @@
                     }
                     resultSection = `
                         <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span class="font-bold text-slate-200">
-                                النتيجة النهائية: <strong class="text-amber-400 text-sm">${escapeHTML(match.teamA)} (${match.scoreA}) - (${match.scoreB}) ${escapeHTML(match.teamB)}</strong>
+                            <span class="font-bold text-slate-200 flex flex-wrap items-center gap-1.5">
+                                <span>النتيجة النهائية:</span>
+                                <strong class="text-amber-400 text-sm">${scorePairHtml(match.teamA, match.scoreA, match.scoreB, match.teamB, 'bg-slate-950 px-1.5 py-0.5 rounded')}</strong>
                             </span>
                             ${pill}
                         </div>`;
@@ -1665,16 +1920,28 @@
                             </div>
                         </div>
 
+                        ${scheduleStrip}
+
                         <div class="grid grid-cols-11 items-center text-center gap-2 my-4">
-                            <div class="col-span-4 font-display text-sm sm:text-lg font-extrabold text-white break-words leading-snug">${escapeHTML(match.teamA)}</div>
-                            <div class="col-span-3 flex items-center justify-center gap-1.5" dir="ltr">
+                            <div class="col-span-5 flex flex-col items-center gap-2 bg-slate-950/60 border border-slate-800/80 rounded-2xl p-2.5 sm:p-3">
+                                <div class="font-display text-sm sm:text-base font-extrabold text-white break-words leading-snug min-h-[2.25rem] flex items-center justify-center">${escapeHTML(match.teamA)}</div>
                                 <input type="number" id="pred-a-${match.id}" min="0" max="30" value="${savedA}" ${isLocked ? 'disabled' : ''} placeholder="-"
-                                    class="w-11 sm:w-12 h-12 text-center font-display text-xl font-black bg-slate-950 border-2 ${myPred ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-white'} rounded-xl outline-none focus:border-amber-400 disabled:opacity-60">
-                                <span class="font-black text-slate-500 text-lg">:</span>
-                                <input type="number" id="pred-b-${match.id}" min="0" max="30" value="${savedB}" ${isLocked ? 'disabled' : ''} placeholder="-"
-                                    class="w-11 sm:w-12 h-12 text-center font-display text-xl font-black bg-slate-950 border-2 ${myPred ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-white'} rounded-xl outline-none focus:border-amber-400 disabled:opacity-60">
+                                    oninput="savePredDraft('${match.id}', 'a', this.value)"
+                                    aria-label="أهداف ${escapeHTML(match.teamA)}"
+                                    class="w-16 h-12 text-center font-display text-2xl font-black bg-slate-900 border-2 ${myPred ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-white'} rounded-xl outline-none focus:border-amber-400 disabled:opacity-60">
+                                <span class="text-[10px] text-amber-300/90 font-bold">أهداف ${escapeHTML(match.teamA)}</span>
                             </div>
-                            <div class="col-span-4 font-display text-sm sm:text-lg font-extrabold text-white break-words leading-snug">${escapeHTML(match.teamB)}</div>
+                            <div class="col-span-1 flex flex-col items-center justify-center">
+                                <span class="font-display font-black text-slate-500 text-sm sm:text-base">VS</span>
+                            </div>
+                            <div class="col-span-5 flex flex-col items-center gap-2 bg-slate-950/60 border border-slate-800/80 rounded-2xl p-2.5 sm:p-3">
+                                <div class="font-display text-sm sm:text-base font-extrabold text-white break-words leading-snug min-h-[2.25rem] flex items-center justify-center">${escapeHTML(match.teamB)}</div>
+                                <input type="number" id="pred-b-${match.id}" min="0" max="30" value="${savedB}" ${isLocked ? 'disabled' : ''} placeholder="-"
+                                    oninput="savePredDraft('${match.id}', 'b', this.value)"
+                                    aria-label="أهداف ${escapeHTML(match.teamB)}"
+                                    class="w-16 h-12 text-center font-display text-2xl font-black bg-slate-900 border-2 ${myPred ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-white'} rounded-xl outline-none focus:border-amber-400 disabled:opacity-60">
+                                <span class="text-[10px] text-emerald-300/90 font-bold">أهداف ${escapeHTML(match.teamB)}</span>
+                            </div>
                         </div>
 
                         ${matchPreds.length > 0 ? `
@@ -1691,19 +1958,22 @@
                                 </div>
                             </div>` : ''}
 
-                        ${!isLocked ? `
+                        ${timing.canPredict ? `
                             <div class="pt-2 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-2">
                                 <span class="text-[11px] text-slate-400">
-                                    ${myPred ? `توقعك المحفوظ: <strong class="text-amber-300">${escapeHTML(match.teamA)} ${myPred.scoreA} - ${myPred.scoreB} ${escapeHTML(match.teamB)}</strong>` : 'اكتب عدد الأهداف لكل فريق ثم اضغط حفظ'}
+                                    ${myPred ? `توقعك المحفوظ: <strong class="text-amber-300">${scorePairHtml(match.teamA, myPred.scoreA, myPred.scoreB, match.teamB, 'bg-amber-500/20 px-1.5 py-0.5 rounded')}</strong>` : 'اكتب أهداف كل فريق داخل خانته ثم اضغط حفظ'}
                                 </span>
                                 <button type="button" onclick="submitScorePrediction('${match.id}')"
                                     class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-black transition ${myPred ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 shadow-lg'}">
                                     ${myPred ? 'تعديل توقعي ✏️' : 'تأكيد وحفظ التوقع 🎯'}
                                 </button>
+                            </div>` : (timing.phase === 'not_open_yet' ? `
+                            <div class="text-center text-[11px] text-sky-300 font-bold pt-2 border-t border-slate-800/70">
+                                ⏳ سيفتح باب التوقعات في: ${formatArabicDateTime(match.predOpenAt)}
                             </div>` : (!isFinished ? `
                             <div class="text-center text-[11px] text-amber-300/90 font-bold pt-2 border-t border-slate-800/70">
-                                ${myPred ? `توقعك المسجل قبل الإغلاق: ${escapeHTML(match.teamA)} ${myPred.scoreA} - ${myPred.scoreB} ${escapeHTML(match.teamB)}` : 'تم إغلاق باب التوقعات لهذه المباراة'}
-                            </div>` : '')}
+                                ${myPred ? `توقعك المسجل قبل الإغلاق: ${scorePairHtml(match.teamA, myPred.scoreA, myPred.scoreB, match.teamB, 'bg-amber-500/20 px-1.5 py-0.5 rounded')}` : '🔒 انتهى وقت التوقعات لهذه المباراة'}
+                            </div>` : ''))}
                         ${resultSection}
                     </div>`;
             }).join('');
@@ -1719,8 +1989,10 @@
             const fan = getCurrentFan();
             if (!fan) { showToast('سجّل دخولك بحساب مشجع لتتمكن من إرسال توقعك!'); return; }
             const match = state.matches[matchId];
-            if (!match || match.status === 'finished' || match.status === 'locked') {
-                showToast('عذراً، تم إغلاق التوقعات لهذه المباراة.');
+            const timing = getMatchTimingState(match, getServerNow());
+            if (!timing.canPredict) {
+                showToast(timing.phase === 'not_open_yet' ? '⏳ باب التوقعات لهذه المباراة لم يفتح بعد.' : '🔒 عذراً، انتهى وقت التوقعات لهذه المباراة.');
+                renderMatchesUI();
                 return;
             }
             const rawA = toEnglishDigits(document.getElementById(`pred-a-${matchId}`).value).trim();
@@ -1736,7 +2008,8 @@
             try {
                 if (isCloudMode && db) await db.ref('predictions/' + predId).set(predObj);
                 else { state.predictions[predId] = predObj; saveLocalFallback(); }
-                showToast(`تم حفظ توقعك (${match.teamA} ${scoreA} - ${scoreB} ${match.teamB}) بنجاح! 🎯`);
+                delete window._predDrafts[matchId];
+                showToast(`تم حفظ توقعك بنجاح: ${match.teamA} (${scoreA}) × ${match.teamB} (${scoreB}) 🎯`);
             } catch (err) { showToast('تعذر حفظ التوقع، تحقق من اتصالك بالإنترنت.'); }
         }
 
@@ -1935,21 +2208,110 @@
             showToast('تم إخفاء إعلان الفائز من المنصة.');
         });
 
+        function syncAutoCloseOneHourBefore(kickoffId, closeId) {
+            const koTs = parseDateTimeLocal(document.getElementById(kickoffId).value);
+            if (!koTs) return;
+            document.getElementById(closeId).value = toDateTimeLocalStr(koTs - 3600000);
+            if (kickoffId === 'matchKickoffInput') updateAutoClosePreview();
+        }
+
+        ['input', 'change'].forEach(evt => {
+            document.getElementById('matchKickoffInput').addEventListener(evt, () => {
+                syncAutoCloseOneHourBefore('matchKickoffInput', 'predCloseInput');
+            });
+            document.getElementById('predCloseInput').addEventListener(evt, updateAutoClosePreview);
+            document.getElementById('editMatchKickoff').addEventListener(evt, () => {
+                syncAutoCloseOneHourBefore('editMatchKickoff', 'editMatchClose');
+            });
+        });
+
         document.getElementById('addMatchForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const teamA = document.getElementById('teamAInput').value.trim();
             const teamB = document.getElementById('teamBInput').value.trim();
             const round = document.getElementById('matchRoundInput').value.trim();
+            const kickoffAt = parseDateTimeLocal(document.getElementById('matchKickoffInput').value);
+            let predCloseAt = parseDateTimeLocal(document.getElementById('predCloseInput').value);
+            const predOpenAt = parseDateTimeLocal(document.getElementById('predOpenInput').value);
+
             if (!teamA || !teamB || !round) return;
+            if (!kickoffAt) {
+                showToast('اختر موعد المباراة أولاً! 🕒');
+                return;
+            }
+            if (!predCloseAt) {
+                predCloseAt = kickoffAt - 3600000;
+            }
+            if (predOpenAt && predOpenAt >= predCloseAt) {
+                showToast('⚠️ وقت فتح التوقعات لازم يكون قبل وقت القفل!');
+                return;
+            }
+            if (predCloseAt > kickoffAt) {
+                if (!confirm('تنبيه: وقت قفل التوقع بعد موعد بداية المباراة. متأكد إنك عاوز تنشرها كده؟')) return;
+            }
+
             const id = 'match_' + Date.now();
-            const matchObj = { id, teamA, teamB, round, status: 'upcoming', scoreA: null, scoreB: null, createdAt: Date.now() };
+            const matchObj = {
+                id, teamA, teamB, round,
+                kickoffAt,
+                predOpenAt: predOpenAt || null,
+                predCloseAt,
+                status: 'upcoming',
+                scoreA: null,
+                scoreB: null,
+                createdAt: Date.now()
+            };
             try {
                 if (isCloudMode && db) await db.ref('matches/' + id).set(matchObj);
                 else { state.matches[id] = matchObj; saveLocalFallback(); }
-                document.getElementById('addMatchForm').reset();
-                showToast(`تم نشر مباراة (${teamA} × ${teamB}) عند جميع الجماهير الآن! ⚽`);
+                document.getElementById('teamAInput').value = '';
+                document.getElementById('teamBInput').value = '';
+                showToast(`تم نشر (${teamA} × ${teamB})! المواعيد محفوظة لإضافة باقي الجولة بسهولة ⚽`);
             } catch (err) { showToast('حدث خطأ أثناء نشر المباراة.'); }
         });
+
+        function openEditMatchModal(matchId) {
+            const m = state.matches[matchId];
+            if (!m) return;
+            document.getElementById('editMatchId').value = matchId;
+            document.getElementById('editMatchTitle').textContent = `${m.teamA} × ${m.teamB}`;
+            document.getElementById('editMatchRound').value = m.round || '';
+            document.getElementById('editMatchKickoff').value = toDateTimeLocalStr(m.kickoffAt || Date.now());
+            document.getElementById('editMatchClose').value = toDateTimeLocalStr(getEffectiveCloseAt(m) || (Date.now() - 3600000));
+            document.getElementById('editMatchOpen').value = m.predOpenAt ? toDateTimeLocalStr(m.predOpenAt) : '';
+            document.getElementById('editMatchModal').classList.remove('hidden');
+        }
+
+        function closeEditMatchModal() {
+            document.getElementById('editMatchModal').classList.add('hidden');
+        }
+
+        async function saveEditedMatchTimes(e) {
+            e.preventDefault();
+            const matchId = document.getElementById('editMatchId').value;
+            const round = document.getElementById('editMatchRound').value.trim();
+            const kickoffAt = parseDateTimeLocal(document.getElementById('editMatchKickoff').value);
+            const predCloseAt = parseDateTimeLocal(document.getElementById('editMatchClose').value);
+            const predOpenAt = parseDateTimeLocal(document.getElementById('editMatchOpen').value);
+            if (!matchId || !round || !kickoffAt || !predCloseAt) {
+                showToast('أكمل البيانات المطلوبة أولاً.');
+                return;
+            }
+            if (predOpenAt && predOpenAt >= predCloseAt) {
+                showToast('⚠️ وقت فتح التوقعات لازم يكون قبل وقت القفل!');
+                return;
+            }
+            if (predCloseAt > kickoffAt) {
+                if (!confirm('تنبيه: وقت قفل التوقع بعد موعد بداية المباراة. متأكد؟')) return;
+            }
+            const updates = { round, kickoffAt, predOpenAt: predOpenAt || null, predCloseAt };
+            try {
+                if (isCloudMode && db) await db.ref('matches/' + matchId).update(updates);
+                else if (state.matches[matchId]) { Object.assign(state.matches[matchId], updates); saveLocalFallback(); }
+                closeEditMatchModal();
+                showToast('تم تحديث مواعيد المباراة والتوقع عند الجميع! 🕒');
+            } catch (err) { showToast('تعذر حفظ التعديلات.'); }
+        }
 
         function renderAdminMatches() {
             const container = document.getElementById('adminMatchesList');
@@ -1958,32 +2320,56 @@
                 container.innerHTML = '<p class="text-slate-500 text-xs">لا توجد مباريات مضافة حالياً.</p>';
                 return;
             }
+            const now = getServerNow();
             container.innerHTML = matches.map(m => {
                 const curA = m.scoreA !== undefined && m.scoreA !== null ? m.scoreA : '';
                 const curB = m.scoreB !== undefined && m.scoreB !== null ? m.scoreB : '';
-                const isLocked = m.status === 'locked';
+                const isManualLocked = m.status === 'locked';
+                const timing = getMatchTimingState(m, now);
+                let stateLabel = '🟢 مفتوحة للتوقع';
+                if (timing.phase === 'finished') stateLabel = '🏁 منتهية ومعتمدة';
+                else if (timing.phase === 'locked_manual') stateLabel = '🔒 مقفولة يدوياً';
+                else if (timing.phase === 'closed_time') stateLabel = '⏰ أُغلقت تلقائياً (انتهى الوقت)';
+                else if (timing.phase === 'not_open_yet') stateLabel = '⏳ لم تفتح بعد';
+
                 return `
                     <div class="bg-slate-950/90 border border-slate-800 p-4 rounded-2xl space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="font-extrabold text-white">${escapeHTML(m.teamA)} × ${escapeHTML(m.teamB)}</span>
-                            <span class="text-xs text-amber-300 font-bold">${escapeHTML(m.round)}</span>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="text-amber-300 font-bold">${escapeHTML(m.round)}</span>
+                                <span class="bg-slate-900 border border-slate-700 px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-200">${stateLabel}</span>
+                            </div>
                         </div>
+                        ${(m.kickoffAt || m.predCloseAt || m.predOpenAt) ? `
+                            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                                ${m.kickoffAt ? `<span>📅 الماتش: <strong class="text-slate-200">${formatArabicDateTime(m.kickoffAt)}</strong></span>` : ''}
+                                ${m.predOpenAt ? `<span>🟢 الفتح: <strong class="text-emerald-300">${formatArabicDateTime(m.predOpenAt)}</strong></span>` : ''}
+                                ${m.predCloseAt ? `<span>🔒 القفل: <strong class="text-amber-300">${formatArabicDateTime(m.predCloseAt)}</strong></span>` : ''}
+                            </div>` : ''}
                         <div class="flex flex-wrap items-center gap-2">
-                            <div class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800" dir="ltr">
-                                <span class="text-xs text-slate-300 font-bold">${escapeHTML(m.teamA)}</span>
-                                <input type="number" id="admin-score-a-${m.id}" min="0" max="50" value="${curA}" placeholder="0"
-                                    class="w-11 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-sm font-black text-amber-400 outline-none">
-                                <span class="text-slate-500 font-bold">:</span>
-                                <input type="number" id="admin-score-b-${m.id}" min="0" max="50" value="${curB}" placeholder="0"
-                                    class="w-11 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-sm font-black text-amber-400 outline-none">
-                                <span class="text-xs text-slate-300 font-bold">${escapeHTML(m.teamB)}</span>
+                            <div class="flex flex-wrap items-center gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-800" dir="rtl">
+                                <label class="inline-flex items-center gap-1.5">
+                                    <span class="text-xs text-amber-300 font-bold">${escapeHTML(m.teamA)}</span>
+                                    <input type="number" id="admin-score-a-${m.id}" min="0" max="50" value="${curA}" placeholder="0"
+                                        class="w-12 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-sm font-black text-amber-400 outline-none focus:border-amber-400">
+                                </label>
+                                <span class="text-slate-500 font-black">×</span>
+                                <label class="inline-flex items-center gap-1.5">
+                                    <span class="text-xs text-emerald-300 font-bold">${escapeHTML(m.teamB)}</span>
+                                    <input type="number" id="admin-score-b-${m.id}" min="0" max="50" value="${curB}" placeholder="0"
+                                        class="w-12 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-sm font-black text-emerald-400 outline-none focus:border-emerald-400">
+                                </label>
                             </div>
                             <button type="button" onclick="saveMatchScoreResult('${m.id}')" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white transition">
                                 ${m.status === 'finished' ? 'تحديث النتيجة ✅' : 'اعتماد النتيجة وحساب النقاط'}
                             </button>
+                            <button type="button" onclick="openEditMatchModal('${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-950/70 border border-sky-500/40 text-sky-300 hover:bg-sky-900/60">
+                                🕒 تعديل الموعد / الوقت
+                            </button>
                             ${m.status !== 'finished' ? `
-                                <button type="button" onclick="toggleMatchLock('${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold ${isLocked ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-300'}">
-                                    ${isLocked ? '🔓 فتح التوقعات' : '🔒 قفل التوقعات'}
+                                <button type="button" onclick="toggleMatchLock('${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold ${isManualLocked ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-300'}">
+                                    ${isManualLocked ? '🔓 إلغاء القفل اليدوي' : '🔒 قفل يدوي'}
                                 </button>` : ''}
                             <button type="button" onclick="deleteMatch('${m.id}')" class="mr-auto px-3 py-2 rounded-xl text-xs font-bold bg-red-950/70 text-red-400 hover:bg-red-900">
                                 حذف
@@ -1999,10 +2385,16 @@
             const nextStatus = m.status === 'locked' ? 'upcoming' : 'locked';
             if (isCloudMode && db) await db.ref(`matches/${matchId}/status`).set(nextStatus);
             else { state.matches[matchId].status = nextStatus; saveLocalFallback(); }
-            showToast(nextStatus === 'locked' ? 'تم قفل التوقعات لهذه المباراة 🔒' : 'تم فتح باب التوقعات مجدداً 🔓');
+            const effClose = getEffectiveCloseAt(m);
+            if (nextStatus === 'upcoming' && effClose && getServerNow() >= effClose) {
+                showToast('تم إلغاء القفل اليدوي — عدّل وقت القفل من زر «🕒 تعديل الموعد» عشان تفتح للناس.');
+            } else {
+                showToast(nextStatus === 'locked' ? 'تم قفل التوقعات يدوياً لهذه المباراة 🔒' : 'تم إلغاء القفل اليدوي 🔓');
+            }
         }
 
         async function saveMatchScoreResult(matchId) {
+            const match = state.matches[matchId];
             const rawA = toEnglishDigits(document.getElementById(`admin-score-a-${matchId}`).value).trim();
             const rawB = toEnglishDigits(document.getElementById(`admin-score-b-${matchId}`).value).trim();
             if (rawA === '' || rawB === '') { showToast('أدخل أهداف الفريقين أولاً لاعتماد النتيجة.'); return; }
@@ -2010,7 +2402,7 @@
             const updates = { status: 'finished', scoreA, scoreB };
             if (isCloudMode && db) await db.ref('matches/' + matchId).update(updates);
             else { Object.assign(state.matches[matchId], updates); saveLocalFallback(); }
-            showToast(`تم اعتماد النتيجة (${scoreA} - ${scoreB}) واحتساب النقاط وترتيب الجماهير تلقائياً! 🏆`);
+            showToast(`تم اعتماد النتيجة: ${match ? match.teamA : 'الأول'} (${scoreA}) × ${match ? match.teamB : 'الثاني'} (${scoreB}) — وتم تحديث الترتيب! 🏆`);
         }
 
         async function deleteMatch(matchId) {
